@@ -19,6 +19,7 @@ Live temperatures, fan speeds, clocks, loads, power and voltages for every part 
 - **10-minute history graph** of the selected sensor (one point a second), with its warn and bad levels drawn in.
 - **Alarm thresholds:** values turn amber (warn) or red (bad). There are built-in levels for temperatures (CPU levels follow its TjMax), battery charge, drive space and memory, and you can set your own for any sensor, including "lower is worse" sensors.
 - **Log to CSV:** one row a second, one column per sensor, readable by any spreadsheet. Logs go to `%APPDATA%\pxdHardwareMonitor\Logs`.
+- **Send feedback** from the status bar: report a problem, ask a question or suggest an idea without leaving the app. You get a ticket number and a page to follow it, plus an answer by email if you leave an address. Diagnostic info (app version, system, whether it runs as administrator, and its settings) is included only if you leave it ticked, and you can read it first.
 - **pxd standard:** dark pxd title bar, remembers its window, one copy at a time, kept up to date like the other pxd apps.
 
 | Power limit | Without the PawnIO driver |

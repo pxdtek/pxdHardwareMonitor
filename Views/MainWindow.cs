@@ -288,7 +288,7 @@ public sealed class MainWindow : Window
 
     private Control BuildStatus()
     {
-        var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto"), Margin = new Thickness(0, 10, 0, 0) };
+        var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto,Auto"), Margin = new Thickness(0, 10, 0, 0) };
         g.Children.Add(_status);
         _log.IsCheckedChanged += (_, _) => SetLogging(_log.IsChecked == true);
         ToolTip.SetTip(_log, "Writes every reading (one row a second) to a CSV file you can open in a spreadsheet.");
@@ -312,6 +312,11 @@ public sealed class MainWindow : Window
         };
         Grid.SetColumn(reset, 3);
         g.Children.Add(reset);
+        var feedback = new Button { Content = "Send feedback", Classes = { "ghost" }, MinHeight = 30, Padding = new Thickness(12, 3), Margin = new Thickness(8, 0, 0, 0) };
+        ToolTip.SetTip(feedback, "Report a problem, ask a question or suggest an idea. You get a ticket to follow.");
+        feedback.Click += (_, _) => Feedback.Show(this);
+        Grid.SetColumn(feedback, 4);
+        g.Children.Add(feedback);
         return g;
     }
 
