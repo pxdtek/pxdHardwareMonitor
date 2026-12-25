@@ -50,6 +50,8 @@ internal static class SelfTest
             await Placement();
             var feedback = Feedback.SelfTest(Dir!);
             Check("Send feedback: window drawn, ticket sent to a stand-in desk", feedback.Ok, feedback.Detail);
+            foreach (var (name, ok, detail) in SelfTestStore.Run(Dir!, () => OffScreen(new SensorHub(SelfTestData.Source(Sc.Idle))), false))
+                Check(name, ok, detail);
             SingleInstanceCheck();
         }
         catch (Exception ex)

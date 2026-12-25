@@ -177,6 +177,9 @@ public sealed class MainWindow : Window
         return _driverBanner;
     }
 
+    /// <summary>Windows won't let a Store app restart itself as administrator, but the person can start it that way.</summary>
+    private const string StoreAdminTip = "To read CPU, motherboard and drive-health sensors, right-click pxd Hardware Monitor in Start and choose Run as administrator.";
+
     private Control BuildAdminBanner()
     {
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
@@ -191,6 +194,7 @@ public sealed class MainWindow : Window
             if (Elevation.RestartElevated(["--elevated"]) is null) Close();
             else SingleInstance.Claim(SingleInstance.Name(Program.AppId), []);
         };
+        restart.IsVisible = !pxdStandard.pxdStore.IsPackaged;
         Grid.SetColumn(restart, 2);
         g.Children.Add(restart);
         _adminBanner.Child = g;
@@ -288,7 +292,7 @@ public sealed class MainWindow : Window
 
     private Control BuildStatus()
     {
-        var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto,Auto"), Margin = new Thickness(0, 10, 0, 0) };
+        var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto,Auto,Auto"), Margin = new Thickness(0, 10, 0, 0) };
         g.Children.Add(_status);
         _log.IsCheckedChanged += (_, _) => SetLogging(_log.IsChecked == true);
         ToolTip.SetTip(_log, "Writes every reading (one row a second) to a CSV file you can open in a spreadsheet.");
@@ -317,6 +321,14 @@ public sealed class MainWindow : Window
         feedback.Click += (_, _) => Feedback.Show(this);
         Grid.SetColumn(feedback, 4);
         g.Children.Add(feedback);
+        var donate = new Button { Name = "DonateButton", Content = pxdStandard.pxdStore.DonateLabel, Classes = { "ghost" }, MinHeight = 30, Padding = new Thickness(12, 3), Margin = new Thickness(8, 0, 0, 0) };
+        ToolTip.SetTip(donate, pxdStandard.pxdStore.DonateNote);
+        donate.Click += (_, _) =>
+        {
+            if (!SelfTestMode && !pxdStandard.pxdStore.Donate()) _status.Text = "Couldn't open a browser. The page is " + pxdStandard.pxdStore.DonateUrl;
+        };
+        Grid.SetColumn(donate, 5);
+        g.Children.Add(donate);
         return g;
     }
 
@@ -351,7 +363,8 @@ public sealed class MainWindow : Window
         if (!h.Elevated)
         {
             _adminText.Text = (Program.LimitedReason ?? "Running without administrator rights.")
-                              + (h.PawnIoInstalled ? " PawnIO is installed, but it only opens for administrators." : "");
+                              + (h.PawnIoInstalled ? " PawnIO is installed, but it only opens for administrators." : "")
+                              + (pxdStandard.pxdStore.IsPackaged ? " " + StoreAdminTip : "");
             _adminBanner.IsVisible = true;
         }
 
